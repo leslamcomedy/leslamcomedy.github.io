@@ -1,15 +1,28 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { withBase } from 'vitepress'
 
 export interface RecentUpdate {
   /** 'YYYY-MM-DD', quoted in frontmatter so YAML keeps it a string. */
   date: string
   action: string
+  label?: string
   title: string
   href: string
 }
 
-defineProps<{ items: RecentUpdate[] }>()
+const props = defineProps<{ items: RecentUpdate[] }>()
+
+// Consecutive items with the same date and action share one "12 月 14 日 新增播客：" lead-in.
+const groups = computed(() => {
+  const result: { date: string; action: string; items: RecentUpdate[] }[] = []
+  for (const item of props.items ?? []) {
+    const last = result.at(-1)
+    if (last && last.date === item.date && last.action === item.action) last.items.push(item)
+    else result.push({ date: item.date, action: item.action, items: [item] })
+  }
+  return result
+})
 
 function shortDate(date: string) {
   const [, month, day] = String(date).split('-').map(Number)
@@ -21,36 +34,45 @@ function destination(href: string) {
 </script>
 
 <template>
-  <section v-if="items?.length" class="recent-updates" aria-labelledby="recent-updates-heading">
+  <section v-if="groups.length" class="recent-updates" aria-labelledby="recent-updates-heading">
     <h2 id="recent-updates-heading">最近更新</h2>
-    <ul>
-      <li v-for="item in items" :key="item.href">
-        <time :datetime="item.date">{{ shortDate(item.date) }}</time>
-        <span>{{ item.action }}<a :href="destination(item.href)">{{ item.title }}</a></span>
-      </li>
-    </ul>
+    <div class="scroller">
+      <p v-for="group in groups" :key="group.date + group.action">
+        <time :datetime="group.date">{{ shortDate(group.date) }}</time>
+        <span class="action">{{ group.action }}：</span>
+        <template v-for="(item, index) in group.items" :key="item.href"><span v-if="index" class="sep" aria-hidden="true">·</span><a :href="destination(item.href)"><span v-if="item.label" class="label">{{ item.label }}｜</span>{{ item.title }}</a></template>
+      </p>
+    </div>
   </section>
 </template>
 
 <style scoped>
 .recent-updates {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   width: calc(min(100%, 1184px) - 2 * clamp(20px, 4vw, 56px));
-  margin: 16px auto 0;
-  padding: 10px 16px 12px;
-  border-left: 4px solid #ffda38;
-  border-radius: 0 8px 8px 0;
-  background: var(--vp-c-bg-soft);
+  margin: 10px auto 0;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--vp-c-divider);
+  font-size: .9375rem;
+  line-height: 1.6;
+  white-space: nowrap;
 }
-h2 { margin: 0 0 4px; font-size: 1rem; font-weight: 750; line-height: 1.6; }
-ul { margin: 0; padding: 0; list-style: none; }
-li { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 14px; padding: 2px 0; font-size: .9375rem; line-height: 1.6; }
-time { color: var(--vp-c-text-2); font-size: .875rem; font-variant-numeric: tabular-nums; }
-a { margin-inline-start: .35em; color: var(--vp-c-brand-1); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
-a:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 3px; }
+h2 { flex: none; margin: 0; padding: 1px 8px; border-radius: 4px; background: #FFD500; color: #000; font-size: .8125rem; font-weight: 750; line-height: 1.6; }
+.scroller { display: flex; gap: 20px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.scroller::-webkit-scrollbar { display: none; }
+p { margin: 0; }
+time { margin-inline-end: 10px; color: var(--vp-c-text-2); font-size: .875rem; font-variant-numeric: tabular-nums; }
+.action { color: var(--vp-c-text-2); }
+.sep { margin-inline: 8px; color: var(--vp-c-text-2); }
+a { color: var(--vp-c-text-1); font-weight: 600; text-decoration: underline; text-decoration-color: #FFD500; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+a:hover { color: var(--vp-c-brand-1); }
+a:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
 @media (max-width: 760px) {
-  .recent-updates { width: calc(100% - 32px); margin-top: 14px; }
-}
-@media (max-width: 520px) {
-  li { grid-template-columns: 1fr; padding: 4px 0; }
+  .recent-updates { width: calc(100% - 32px); font-size: .875rem; }
+  /* Swipe sideways for the rest; the fade hints there is more. */
+  .scroller { padding-right: 24px; mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+  .label { display: none; }
 }
 </style>

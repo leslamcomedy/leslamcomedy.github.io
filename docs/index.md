@@ -9,10 +9,21 @@ recommendedBooks:
     cover: /book-covers/handbook-v1.1.png
   - href: https://weread.qq.com/web/bookDetail/13b32ff0811e7e4c5g018897
   - href: https://weread.qq.com/web/bookDetail/83432cc0813ab7406g014dbc
+# 首页顶部「最近更新」：新的写在最前面，日期加引号，保留最近几条即可。
+recentUpdates:
+  - date: '2026-12-14'
+    action: 新增播客
+    title: 玲珑塔门市部 · 对话纪鹏：脱口秀老中医，专治段子没前提！
+    href: /podcasts#对话纪鹏-脱口秀老中医-专治段子没前提
+  - date: '2026-12-14'
+    action: 新增播客
+    title: 日谈公园 · 童漠男：王医生，我可找着你了！
+    href: /podcasts#童漠男-王医生-我可找着你了
 ---
 
 <script setup>
 import { useData } from 'vitepress'
+import RecentUpdates from './components/RecentUpdates.vue'
 import ResourceDirectory from './components/ResourceDirectory.vue'
 import UpdateHistory from './components/UpdateHistory.vue'
 
@@ -20,6 +31,7 @@ const { frontmatter } = useData()
 </script>
 
 <main>
+<RecentUpdates :items="frontmatter.recentUpdates" />
 <ResourceDirectory :recommended-books="frontmatter.recommendedBooks" />
 <UpdateHistory :initial="frontmatter.updates">
 

@@ -2,7 +2,8 @@
 layout: page
 sidebar: false
 aside: false
-title: 乐咔喜剧精选推荐
+title: 乐咔喜剧主页
+titleTemplate: 资料库
 description: 慕尼黑乐咔喜剧筛选推荐的演出、文字稿、视频、播客、书籍与创作手册。从乐咔的选择中，发现值得看、读、听的喜剧内容。
 recommendedBooks:
   - href: https://yes1am.github.io/stand-up-comedy/

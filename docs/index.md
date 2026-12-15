@@ -11,6 +11,11 @@ recommendedBooks:
   - href: https://weread.qq.com/web/bookDetail/83432cc0813ab7406g014dbc
 # 首页顶部「最近更新」：新的写在最前面，日期加引号，保留最近几条即可。label 是节目或栏目名，可省略。
 recentUpdates:
+  - date: '2026-12-15'
+    action: 新增播客
+    label: 基本无害
+    title: 脱口秀的文学性和思乡的大作家！
+    href: /podcasts#脱口秀的文学性和思乡的大作家
   - date: '2026-12-14'
     action: 新增播客
     label: 玲珑塔门市部

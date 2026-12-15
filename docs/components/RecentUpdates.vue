@@ -60,7 +60,8 @@ function destination(href: string) {
   white-space: nowrap;
 }
 h2 { flex: none; margin: 0; padding: 1px 8px; border-radius: 4px; background: #FFD500; color: #000; font-size: .8125rem; font-weight: 750; line-height: 1.6; }
-.scroller { display: flex; gap: 20px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+/* Scroll sideways for the rest; the fade hints there is more. */
+.scroller { display: flex; gap: 20px; min-width: 0; padding-right: 24px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
 .scroller::-webkit-scrollbar { display: none; }
 p { margin: 0; }
 time { margin-inline-end: 10px; color: var(--vp-c-text-2); font-size: .875rem; font-variant-numeric: tabular-nums; }
@@ -71,8 +72,6 @@ a:hover { color: var(--vp-c-brand-1); }
 a:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
 @media (max-width: 760px) {
   .recent-updates { width: calc(100% - 32px); font-size: .875rem; }
-  /* Swipe sideways for the rest; the fade hints there is more. */
-  .scroller { padding-right: 24px; mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
   .label { display: none; }
 }
 </style>

@@ -9,6 +9,8 @@ export interface RecentUpdate {
   label?: string
   title: string
   href: string
+  /** Link to a static page under public/: load it in full instead of letting the VitePress router take over. */
+  fullLoad?: boolean
 }
 
 const props = defineProps<{ items: RecentUpdate[] }>()
@@ -40,7 +42,7 @@ function destination(href: string) {
       <p v-for="group in groups" :key="group.date + group.action">
         <time :datetime="group.date">{{ shortDate(group.date) }}</time>
         <span class="action">{{ group.action }}：</span>
-        <template v-for="(item, index) in group.items" :key="item.href"><span v-if="index" class="sep" aria-hidden="true">·</span><a :href="destination(item.href)"><span v-if="item.label" class="label">{{ item.label }}｜</span>{{ item.title }}</a></template>
+        <template v-for="(item, index) in group.items" :key="item.href"><span v-if="index" class="sep" aria-hidden="true">·</span><a :href="destination(item.href)" :target="item.fullLoad ? '_self' : undefined"><span v-if="item.label" class="label">{{ item.label }}｜</span>{{ item.title }}</a></template>
       </p>
     </div>
   </section>

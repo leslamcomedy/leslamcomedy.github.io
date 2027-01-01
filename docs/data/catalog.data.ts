@@ -14,10 +14,19 @@ export interface Resource {
   podcastLabel?: string
   cover?: string
   source?: { label: string; href: string }
+  /** public/ 下的静态页面：整页加载，不让 VitePress 路由把 .html 链接当成站内页面去接管 */
+  fullLoad?: boolean
 }
 
 declare const data: Resource[]
 export { data }
+
+// 脱口秀大会第 3 季全文搜索是 public/ 下的静态页面，内容加载器看不到，手动登记，排在文字稿最前。
+const transcriptSearch: Resource = {
+  title: '脱口秀大会 第3季：全文搜索', href: '/search/dahui-s3.html', kind: '文字稿', platform: '站内搜索',
+  detail: '10 期 134 场逐字稿，一句原话、一个主题或演员名都能搜。', keywords: '脱口秀大会 第三季 第3季 文字稿 搜索 全文',
+  fullLoad: true,
+}
 
 const sections: Record<string, { level: number; kind: Kind; group?: string }> = {
   podcasts: { level: 3, kind: '播客' },
@@ -103,7 +112,7 @@ export default createContentLoader(
           keywords: [video.title, video.author, topic, existing?.keywords].join(' '),
         })
       }
-      return [...catalog.values()]
+      return [transcriptSearch, ...catalog.values()]
     },
   },
 )

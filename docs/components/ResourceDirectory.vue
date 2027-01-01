@@ -166,7 +166,7 @@ function destination(href: string) {
           </div>
           <component :is="shelf.bookPreview ? 'ol' : 'ul'" class="resources" :class="{ 'book-grid': section.name === '书籍' }">
             <li v-for="item in section.items" :key="item.href">
-              <a class="entry" :href="destination(item.href)">
+              <a class="entry" :href="destination(item.href)" :target="item.fullLoad ? '_self' : undefined">
                 <img v-if="item.cover" :src="withBase(item.cover)" alt="" width="112" height="156" decoding="async" />
                 <div class="entry-info">
                   <span v-if="item.podcastLabel" class="podcast-label">{{ item.podcastLabel }}</span>

@@ -11,7 +11,14 @@ recommendedBooks:
   - href: https://weread.qq.com/web/bookDetail/13b32ff0811e7e4c5g018897
   - href: https://weread.qq.com/web/bookDetail/83432cc0813ab7406g014dbc
 # 首页顶部「最近更新」：新的写在最前面，日期加引号，保留最近几条即可。label 是节目或栏目名，可省略。
+# fullLoad: true 用于 public/ 下的静态页面，让链接整页加载。
 recentUpdates:
+  - date: '2027-01-01'
+    action: 新增文字稿
+    label: 脱口秀大会 第3季
+    title: 全文搜索（134 场）
+    href: /search/dahui-s3.html
+    fullLoad: true
   - date: '2026-12-27'
     action: 新增播客
     label: 基本无害

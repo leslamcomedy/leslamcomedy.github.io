@@ -49,6 +49,8 @@ def main():
         check('首页只加载自身文件、无外部请求', all(r.startswith('file://') for r in reqs), str([r for r in reqs if not r.startswith('file://')][:3]))
         check('首页示例可见', page.locator('.ex .q').count() == 6 and page.locator('.ex .q').first.is_visible())
         check('首页入口：节目 / 演员 / 全部期 / 按期', page.locator('a[href="#s=dahui"]').count() >= 1 and page.locator('a[href="#actors"]').count() >= 1 and page.locator('a[href="#z=dahui-s3"]').count() >= 1 and page.locator('.nav a[href^="#e="]').count() == 10)
+        site = page.locator('.crumbs.site')
+        check('顶部站内面包屑：乐咔喜剧 › 文字稿 › 脱口秀大会 第3季（前两级回站内）', site.is_visible() and site.locator('a').all_inner_texts() == ['乐咔喜剧', '文字稿'] and site.locator('a').evaluate_all('els=>els.map(a=>a.getAttribute("href"))') == ['/', '/transcripts/'] and site.locator('b').inner_text() == '脱口秀大会 第3季', site.inner_text())
         cloud = page.locator('#actors-home .q')
         cnts = page.evaluate("() => [...document.querySelectorAll('#actors-home .q .n')].map(e => +e.textContent)")
         check('首页演员入口：60 位按场次数排序', cloud.count() == 60 and cnts == sorted(cnts, reverse=True), '前几位：' + ','.join(page.evaluate("() => [...document.querySelectorAll('#actors-home .q')].slice(0,4).map(e => e.textContent)")[:4]))

@@ -51,6 +51,8 @@ def main():
         def check_page():
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             assert page.locator('a[href^="https"]:not([target="_blank"])').count()==0
+            # 顶部站内面包屑在各个视图都在：乐咔喜剧 › 文字稿 › 本季，前两级同窗口回站内
+            assert page.locator('.crumbs.site a').evaluate_all('els=>els.map(a=>[a.textContent,a.getAttribute("href"),a.getAttribute("target")])')==[['乐咔喜剧','/',None],['文字稿','/transcripts/',None]]
             if page.locator('.video-box').count():   # 隐藏区块里可能还留着上一页的框，逐个查
                 assert all(not re.search(META, t) for t in page.locator('.video-box').all_inner_texts()) and page.locator('.video-box .vnote').count()==0
         for n in range(1,11):

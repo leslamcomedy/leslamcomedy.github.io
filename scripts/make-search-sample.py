@@ -7,6 +7,7 @@
 季 ID 默认 dahui-s3（脱口秀大会第3季）。视频对照目录可选：给了就把原片链接接进页面
 （逐场对照表.csv、官方分期索引.csv，只读；只取链接和秒数，不取核对状态、可靠程度等说明字段，也不取任何本地路径）。
 页面只在每场开头“看原片”处显示该场的起点，正文是纯文字，不带任何链接、时间或视频说明。
+顶部有站内面包屑「乐咔喜剧 › 文字稿 › 本季」，前两级链接到站点首页和 /transcripts/。
 
 页面：首页（搜索为主）、搜索结果、演员页、节目页、季页、期页、阅读页，每页都有地址栏 hash。
 注意：本脚本不含任何文稿内容，只读 <脱口秀文稿汇总目录>\\data\\ 下的 JSON；生成的 HTML 内联了真实逐字稿。
@@ -238,6 +239,8 @@ body.home .hbar{display:none}
 .crumbs a{color:var(--mu)}.crumbs a:hover{color:var(--ac)}
 .crumbs b{color:var(--fg);font-weight:600}
 .crumbs .sep{color:var(--mu);opacity:.7}
+/* 顶部站内面包屑：乐咔喜剧 › 文字稿 › 本季，前两级回站内（链接是站点根路径，本地 file:// 打开时点不动） */
+.crumbs.site{margin:10px 0 0}
 h2{font-size:22px;line-height:1.4;margin:4px 0 2px}
 h2 .mu{font-size:14px;font-weight:400}
 .cnt{color:var(--mu);font-size:14px;margin:2px 0 10px}
@@ -349,6 +352,7 @@ button.more:hover{border-color:var(--ac);color:var(--ac)}
 <a class="brand" href="#home" id="brand">乐咔喜剧 · 文字稿搜索</a>
 <form class="sbox" id="sf2"><input id="q2" type="search" placeholder="一句原话、一个主题，或演员名" autocomplete="off"><button type="submit">搜索</button></form>
 </div></div></header>
+<nav class="crumbs site wrap" aria-label="站内位置"><a href="/">乐咔喜剧</a><span class="sep">›</span><a href="/transcripts/">文字稿</a><span class="sep">›</span><b>__TITLE__</b></nav>
 <main class="wrap">
 <section id="home">
   <h1>文字稿搜索</h1>

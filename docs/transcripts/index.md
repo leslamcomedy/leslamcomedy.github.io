@@ -4,6 +4,7 @@
 
 ## 文字稿列表
 
+- <a href="/search/dahui-s3.html" target="_self">脱口秀大会 第3季｜全文搜索</a> — 第三季 10 期 134 场逐字稿全文，一句原话、一个主题或演员名都能搜。
 - [House：我是交易的王者](/transcripts/house) — 共享充电宝与炒股，收录前七分钟逐字稿。
 - [快乐小偷 Thief of Joy](/transcripts/thief-of-joy) — 视频与逐字稿。
 - [阿水：国外面试企业文化](/transcripts/ashui) — 国外面试与企业文化，《喜剧之王单口季2》。

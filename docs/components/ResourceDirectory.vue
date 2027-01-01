@@ -123,6 +123,13 @@ async function showResults() {
   resultHeading.value?.focus()
   resultHeading.value?.scrollIntoView({ block: 'start' })
 }
+function submitSearch() {
+  if (kind.value === '文字稿') {
+    window.location.assign(fullSearchHref())
+    return
+  }
+  showResults()
+}
 function openSection(key: Kind, name: string) {
   selectKind(key, name)
   showResults()
@@ -131,7 +138,7 @@ function destination(href: string) {
   return href.startsWith('/') ? withBase(href) : href
 }
 function fullSearchHref() {
-  const href = '/search/all-comedy.html'
+  const href = '/transcripts/all-seasons-search.html'
   if (!query.value.trim()) return withBase(href)
   return `${withBase(href)}#q=${encodeURIComponent(query.value.trim())}`
 }
@@ -143,7 +150,7 @@ function fullSearchHref() {
       <p class="directory-eyebrow">慕尼黑乐咔喜剧 · 资料库</p>
       <h1>想找哪一段脱口秀？</h1>
       <p class="directory-intro">从乐咔的选择中，发现值得看、读、听的喜剧内容。这里收录演出逐字稿、视频、播客、书籍与创作手册。</p>
-      <form role="search" aria-label="搜索已收录资料" class="directory-search" @submit.prevent="showResults">
+      <form role="search" aria-label="搜索已收录资料" class="directory-search" @submit.prevent="submitSearch">
         <span class="vpi-search" aria-hidden="true"></span>
         <input id="recommendation-search" ref="searchInput" v-model="query" type="search" aria-label="搜索已收录的资料"
           placeholder="搜已收录的节目、演员、作品或主题" enterkeyhint="search" />

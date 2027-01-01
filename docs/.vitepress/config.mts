@@ -83,19 +83,6 @@ export default defineConfig({
         ariaLabel: '小红书：慕尼黑乐咔喜剧',
       },
     ],
-    search: {
-      provider: 'local',
-      options: {
-        translations: {
-          button: { buttonText: '全文搜索', buttonAriaLabel: '全文搜索' },
-          modal: {
-            noResultsText: '没有找到相关内容',
-            resetButtonTitle: '清除搜索',
-            footer: { selectText: '选择', navigateText: '切换', closeText: '关闭' },
-          },
-        },
-      },
-    },
     editLink: false,
     outline: { label: '本页目录' },
     docFooter: { prev: '上一页', next: '下一页' },

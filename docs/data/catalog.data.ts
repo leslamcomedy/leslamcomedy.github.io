@@ -21,9 +21,9 @@ export interface Resource {
 declare const data: Resource[]
 export { data }
 
-// 全季综艺文字稿搜索是 public/ 下的静态页面，内容加载器看不到，手动登记，排在文字稿最前。
+// 全季综艺文字稿搜索由 build 前脚本生成，正文来自 public/ 下的稳定场次数据。
 const transcriptSearch: Resource = {
-  title: '脱口秀综艺全季：全文搜索', href: '/search/all-comedy.html', kind: '文字稿', platform: '站内搜索',
+  title: '脱口秀综艺全季：全文搜索', href: '/transcripts/all-seasons-search.html', kind: '文字稿', platform: '站内搜索',
   detail: '脱口秀大会、脱口秀和 Ta 的朋友们、喜剧之王单口季共 11 季 114 期 1,664 场逐字稿，支持全文、演员、主题和节目季筛选。', keywords: '脱口秀综艺 脱口秀大会 第三季 第3季 第四季 第五季 喜剧之王单口季 脱口秀和Ta的朋友们 文字稿 搜索 全文',
   fullLoad: true,
 }

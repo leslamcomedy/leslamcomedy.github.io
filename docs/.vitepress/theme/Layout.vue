@@ -9,7 +9,6 @@ const Layout = DefaultTheme.Layout
 <template>
   <Layout>
     <template #layout-top><GlobalSearchController /></template>
-    <template #nav-bar-content-after><GlobalSearchButton /></template>
     <template #nav-screen-content-after><GlobalSearchButton /></template>
   </Layout>
 </template>

@@ -23,6 +23,7 @@ details{margin:4px 0}summary{cursor:pointer;padding:3px 0}details details{margin
 .al{display:block;padding:2px 0}
 #rd h2{margin:.4em 0 .2em}#rd .bit{margin:0 0 1.35em;max-width:40em;font-size:17px;line-height:1.9}#rd .line{margin:0}#rd .line.hit{outline:2px solid var(--ac);outline-offset:3px;border-radius:3px}
 .tgbox{margin-top:10px;padding:8px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);font-size:14px}.tgbox ol{margin:6px 0 2px;padding-left:22px}.tgbox li{margin:2px 0}
+.timebox{margin:10px 0;padding:8px 12px;border:1px solid var(--bd);border-left:3px solid #d6b400;border-radius:7px;background:var(--card);font-size:14px}.timebox b{display:block;margin-bottom:3px}.timebox a{display:block;width:fit-content;max-width:100%;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:2px}.timebox .mu{display:block;margin-top:3px}
 .nav{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0}
 .sitebar{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:24px;border-bottom:1px solid var(--bd)}.sitebrand{display:flex;align-items:center;gap:9px;color:var(--fg);font-weight:700;font-size:15px}.sitebrand img{width:32px;height:32px;object-fit:contain}.sitenav{display:flex;gap:18px;font-size:13px;color:var(--mu)}.sitenav a:first-child{color:var(--ac)}@media(max-width:600px){.sitebar{gap:14px}.sitebrand img{width:28px;height:28px}.sitenav{gap:12px}.sitenav a:nth-child(n+3){display:none}}
 </style></head><body><div class="sitebar"><a class="sitebrand" href="../index.html"><img src="../logo.png" alt="">乐咔喜剧</a><nav class="sitenav" aria-label="主导航"><a href="../index.html">首页</a><a href="../transcripts/">文字稿</a><a href="../learn.html">学习资料</a><a href="../info.html">乐咔俱乐部</a></nav></div>
@@ -35,7 +36,7 @@ details{margin:4px 0}summary{cursor:pointer;padding:3px 0}details details{margin
 <div class="row mu" id="stat">加载中…</div></header>
 <main><div id="out"></div></main>
 <script type="application/json" id="timing"></script>
-<script src="data/js/shows.js"></script><script src="data/js/people.js"></script><script src="data/js/tags.js"></script>
+<script src="data/js/shows.js"></script><script src="data/js/people.js"></script><script src="data/js/tags.js"></script><script src="data/js/timepoints.js"></script>
 <script>
 (function(){
 var T0=performance.now(),$=function(i){return document.getElementById(i)},T={};
@@ -117,6 +118,7 @@ return loadEp(epId(aid)).then(function(ep){var act=ep.acts.filter(function(x){re
 var sib=a.epo.acts,i=a.idx,nav='<div class="nav"><a id="bk">← 返回</a>'+(i>0?'<a data-a="'+sib[i-1].id+'">← 上一场</a>':"")+(i<sib.length-1?'<a data-a="'+sib[i+1].id+'">下一场 →</a>':"")+'</div>';
 var tagged=act.bits.some(function(b){return b.cats&&b.cats.length});
 var h=nav+"<h2>"+esc(act.title)+'</h2><div class="mu">'+esc(a.show.name)+" 第"+a.sea.season+"季 第"+a.epo.episode+"期 · "+act.bitCount+" 个段子 · "+act.chars+" 字 · "+act.id+"</div>";
+var timepoints=(window.__TIMEPOINTS&&window.__TIMEPOINTS[act.id])||[];if(timepoints.length){h+='<div class="timebox" aria-label="本场已核实的视频时点"><b>视频时点 · 独立资料区</b>'+timepoints.map(function(t){return'<a href="'+esc(t.href)+'" target="_blank" rel="noopener noreferrer">'+esc(t.label)+' ↗</a>'+(t.note?'<span class="mu">'+esc(t.note)+'</span>':'')}).join("")+'</div>'}
 if(tagged){var kw=function(k){return'<span class="kw">#'+esc(k)+"</span>"},more=act.kwsMore||[];
 h+='<div class="tgbox"><div><b>本场主要主题</b>　'+act.themes.map(function(c){return'<a class="chip" data-c="'+esc(c)+'">'+esc(c)+"</a>"}).join("")+'</div><div style="margin-top:6px"><b>代表标签</b>　'+(act.kws||[]).map(kw).join("")+(more.length?'<details style="display:inline-block;vertical-align:top;margin-left:6px"><summary>其余 '+more.length+' 个标签</summary>'+more.map(kw).join("")+'</details>':"")+'</div></div>'}
 h+='<div id="rd" style="margin-top:14px">';

@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
 import { data } from '../data/catalog.data'
 import { groups, type Kind } from '../data/catalogGroups'
+import { searchTranscriptScenes, transcriptSceneHref, type TranscriptHit } from './transcriptSearch'
 
 const props = defineProps<{ recommendedBooks: { href: string; cover?: string }[] }>()
 const readingList = computed(() => props.recommendedBooks.map(({ href, cover }) => {
@@ -13,6 +14,10 @@ const readingList = computed(() => props.recommendedBooks.map(({ href, cover }) 
 
 // Text comes first; these are the site's existing resource kinds and records.
 const kinds: Kind[] = ['文字稿', '视频', '播客', '书籍与手册', '喜剧点评与创作解析']
+const kindOptions: { value: Kind | ''; label: string }[] = [
+  { value: '', label: '全部资料' },
+  ...kinds.map(value => ({ value, label: value })),
+]
 const pageSize = 12
 const query = ref('')
 const kind = ref<Kind | ''>('文字稿')
@@ -20,10 +25,35 @@ const group = ref('')
 const limit = ref(pageSize)
 const resultHeading = ref<HTMLElement>()
 const searchInput = ref<HTMLInputElement>()
+const transcriptHits = ref<TranscriptHit[]>([])
+const transcriptBusy = ref(false)
+let transcriptTimer = 0
+let transcriptQueryVersion = 0
 
 function normalize(text: string) {
   return text.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
 }
+
+watch(query, value => {
+  kind.value = value.trim() ? '' : '文字稿'
+  group.value = ''
+  const version = ++transcriptQueryVersion
+  window.clearTimeout(transcriptTimer)
+  transcriptHits.value = []
+  transcriptBusy.value = value.trim().length >= 2
+  if (!value.trim()) return
+  transcriptTimer = window.setTimeout(async () => {
+    try {
+      const hits = await searchTranscriptScenes(value)
+      if (version === transcriptQueryVersion) transcriptHits.value = hits
+    } catch (error) {
+      if (version === transcriptQueryVersion) transcriptHits.value = []
+      console.error(error)
+    } finally {
+      if (version === transcriptQueryVersion) transcriptBusy.value = false
+    }
+  }, 180)
+})
 
 const indexed = data.map(item => ({
   item, title: normalize(item.title),
@@ -96,7 +126,11 @@ onMounted(() => {
   restoreFilters()
   window.addEventListener('popstate', restoreFilters)
 })
-onUnmounted(() => window.removeEventListener('popstate', restoreFilters))
+onUnmounted(() => {
+  window.removeEventListener('popstate', restoreFilters)
+  window.clearTimeout(transcriptTimer)
+  transcriptQueryVersion += 1
+})
 
 watch([query, kind, group], () => {
   limit.value = pageSize
@@ -124,10 +158,6 @@ async function showResults() {
   resultHeading.value?.scrollIntoView({ block: 'start' })
 }
 function submitSearch() {
-  if (kind.value === '文字稿') {
-    window.location.assign(fullSearchHref())
-    return
-  }
   showResults()
 }
 function openSection(key: Kind, name: string) {
@@ -136,11 +166,6 @@ function openSection(key: Kind, name: string) {
 }
 function destination(href: string) {
   return href.startsWith('/') ? withBase(href) : href
-}
-function fullSearchHref() {
-  const href = '/transcripts/all-seasons-search.html'
-  if (!query.value.trim()) return withBase(href)
-  return `${withBase(href)}#q=${encodeURIComponent(query.value.trim())}`
 }
 </script>
 
@@ -156,20 +181,18 @@ function fullSearchHref() {
           placeholder="搜已收录的节目、演员、作品或主题" enterkeyhint="search" />
         <button type="submit">搜索</button>
       </form>
-      <p class="search-hint">{{ kind === '文字稿' ? '综艺逐字稿支持按原文、演员、主题和节目季检索。' : '搜索当前栏目中已收录的内容。' }}
-        <a v-if="kind === '文字稿'" :href="fullSearchHref()">打开综艺文字稿全文搜索 ↗</a>
-      </p>
+      <p class="search-hint">输入台词、演员、作品或资源名，逐字稿正文与站内资料一起显示结果。</p>
       <div class="formats" role="tablist" aria-label="资料类型筛选">
-        <button v-for="key in kinds" :key="key" type="button" role="tab" :aria-selected="kind === key"
-          :aria-controls="'catalog-panel'" @click="selectKind(key)">{{ key }}</button>
+        <button v-for="option in kindOptions" :key="option.label" type="button" role="tab" :aria-selected="kind === option.value"
+          :aria-controls="'catalog-panel'" @click="selectKind(option.value)">{{ option.label }}</button>
       </div>
     </header>
 
     <section id="catalog-panel" class="catalog" role="tabpanel" :aria-label="kind || '全部资料'">
       <div class="catalog-heading">
         <div>
-          <h2 id="catalog-heading" ref="resultHeading" tabindex="-1">{{ terms.length ? `搜索结果 · ${kind}` : kind }}</h2>
-          <p v-if="kind === '文字稿'" class="catalog-intro">文字稿收录演出逐字记录；综艺全季可进入独立页面搜索正文。</p>
+          <h2 id="catalog-heading" ref="resultHeading" tabindex="-1">{{ terms.length ? `搜索结果 · ${kind || '全部资料'}` : kind }}</h2>
+          <p v-if="kind === '文字稿' && !terms.length" class="catalog-intro">文字稿收录演出逐字记录。</p>
           <p v-else-if="kind">由慕尼黑乐咔喜剧筛选整理，持续补充。</p>
         </div>
         <a class="contribute-link" :href="withBase('/contribute.html')">推荐资料 ↗</a>
@@ -179,23 +202,27 @@ function fullSearchHref() {
         <button v-for="name in subgroups" :key="name" type="button" :aria-pressed="group === name" @click="group = name">{{ name }}</button>
       </div>
       <div class="result-line">
-        <p role="status" aria-live="polite">{{ terms.length || group ? '匹配' : '已收录' }} {{ results.length }} 条</p>
+        <p role="status" aria-live="polite">{{ terms.length ? `${results.length} 条站内资料 · ${transcriptHits.length}${transcriptBusy ? '+' : ''} 场综艺文字稿` : group ? `匹配 ${results.length} 条` : `已收录 ${results.length} 条` }}</p>
         <button v-if="query || group" type="button" @click="reset">清除搜索</button>
       </div>
+      <section v-if="terms.length" class="transcript-hits" aria-label="综艺文字稿正文命中" aria-live="polite" :aria-busy="transcriptBusy">
+        <h3>综艺文字稿正文 <span v-if="transcriptHits.length">· 命中 {{ transcriptHits.length }} 场</span></h3>
+        <p v-if="transcriptBusy" class="transcript-search-status">正在检索逐字稿正文…</p>
+        <p v-else-if="!transcriptHits.length" class="transcript-search-status">正文中没有匹配台词或演员。</p>
+        <a v-for="hit in transcriptHits" :key="hit.id" class="transcript-hit" :href="transcriptSceneHref(query, hit)">
+          <span class="transcript-hit-title">{{ hit.show }} · 第{{ hit.season }}季 第{{ hit.episode }}期 · 第{{ hit.actNo }}场 · {{ hit.performer }} · {{ hit.matchKind }}匹配</span>
+          <span class="transcript-hit-topic">{{ hit.topic }}</span>
+          <span class="transcript-hit-excerpt">{{ hit.excerpt }}</span>
+        </a>
+      </section>
       <section v-for="shelf in shelves" :key="shelf.kind" class="shelf" :class="{ 'book-preview': shelf.bookPreview }" :aria-label="shelf.kind">
         <div v-for="section in shelf.sections" :key="section.name" class="resource-section">
           <div v-if="section.name && !shelf.bookPreview && subgroups.length > 1" class="group-heading">
             <h3>{{ section.name }}</h3><span>{{ section.count }} 条</span>
           </div>
           <component :is="shelf.bookPreview ? 'ol' : 'ul'" class="resources" :class="{ 'book-grid': section.name === '书籍' }">
-            <li v-for="(item, index) in section.items" :key="item.href" :class="{ 'feature-wrap': item.fullLoad && !index }">
-              <a v-if="item.fullLoad && !index" class="feature-card" :href="destination(item.href)" :target="item.fullLoad ? '_self' : undefined">
-                <span class="feature-badge">全季全文搜索</span>
-                <span class="feature-title resource-link-title">{{ item.title }}</span>
-                <span class="feature-detail">{{ item.detail }}</span>
-                <span class="feature-action">按原文、演员、主题或节目季检索 →</span>
-              </a>
-              <a v-else class="entry" :href="destination(item.href)" :target="item.fullLoad ? '_self' : undefined">
+            <li v-for="item in section.items" :key="item.href">
+              <a class="entry" :href="destination(item.href)">
                 <img v-if="item.cover" :src="withBase(item.cover)" alt="" width="112" height="156" decoding="async" />
                 <div class="entry-info">
                   <span v-if="item.podcastLabel" class="podcast-label">{{ item.podcastLabel }}</span>
@@ -214,8 +241,8 @@ function fullSearchHref() {
             @click="openSection(shelf.kind, section.name)">查看全部 {{ section.count }} 条 <span aria-hidden="true">→</span></button>
         </div>
       </section>
-      <div v-if="!results.length" class="empty">
-        <h3>已收录的内容中暂未找到匹配项</h3>
+      <div v-if="!results.length && !transcriptHits.length && !transcriptBusy" class="empty">
+        <h3>站内资料和综艺文字稿中暂未找到匹配项</h3>
         <p>可以换个关键词，或清除搜索继续浏览。</p>
       </div>
       <button v-if="singleSection && results.length > limit" class="load-more" type="button" @click="limit += pageSize">
@@ -255,6 +282,15 @@ function fullSearchHref() {
 .subfilters button[aria-pressed=true] { border-color: var(--vp-c-brand-1); color: var(--vp-c-text-1); font-weight: 650; }
 .result-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 34px; color: var(--vp-c-text-2); font-size: .8rem; }
 .result-line p { margin: 0; }
+.transcript-hits { display: grid; gap: 8px; margin: 4px 0 18px; }
+.transcript-hits h3 { margin: 0; font-size: .96rem; }
+.transcript-hits h3 span { color: var(--vp-c-text-2); font-size: .78rem; font-weight: 500; }
+.transcript-search-status { margin: 0; color: var(--vp-c-text-2); font-size: .82rem; }
+.transcript-hit { display: grid; gap: 3px; padding: 11px 13px; border: 1px solid var(--rule); border-radius: 9px; background: var(--vp-c-bg); color: var(--vp-c-text-1); text-decoration: none; }
+.transcript-hit:hover, .transcript-hit:focus-visible { border-color: var(--vp-c-brand-1); background: var(--vp-c-bg-soft); }
+.transcript-hit-title { color: var(--vp-c-brand-1); font-size: .82rem; font-weight: 700; }
+.transcript-hit-topic { color: var(--vp-c-text-2); font-size: .76rem; }
+.transcript-hit-excerpt { overflow-wrap: anywhere; font-size: .9rem; line-height: 1.55; }
 .shelf { margin: 2px 0 20px; }
 .resource-section + .resource-section { margin-top: 17px; }
 .group-heading { display: flex; align-items: baseline; gap: 10px; padding: 10px 0 3px; }

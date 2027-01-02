@@ -128,6 +128,14 @@ onBeforeUnmount(() => dispose?.())
 .search-output :deep(mark) { border-radius: 2px; background: #ffe58a; color: inherit; padding: 0 1px; }
 .all-comedy-search :deep(a) { color: var(--vp-c-brand-1); text-decoration: underline; text-underline-offset: .15em; }
 .all-comedy-search :deep(a:hover) { color: var(--vp-c-text-1); }
+/* 场次列表：每期一行，折行时与标题对齐；下划线只画在标题上 */
+.search-output :deep(.al) { display: block; padding: 6px 0 6px 4em; border-bottom: 1px solid var(--search-border); text-indent: -4em; text-decoration: none; overflow-wrap: anywhere; }
+.search-output :deep(.al:last-child) { border-bottom: 0; }
+.search-output :deep(.al .ep) { display: inline-block; width: 4em; text-indent: 0; white-space: nowrap; }
+.search-output :deep(.al .tt) { margin-right: 10px; text-decoration: underline; text-underline-offset: .15em; }
+.search-output :deep(.al .mu) { display: inline-block; text-indent: 0; color: var(--vp-c-text-2); font-size: .78rem; font-weight: 400; }
+/* 每期的演员名单：名字之间留空，名字本身不拆行 */
+.search-output :deep(.acts:not(.full) a) { display: inline-block; max-width: 100%; margin: 2px 14px 2px 0; }
 .all-comedy-search :deep(details) { margin: 5px 0; }
 .all-comedy-search :deep(summary) { cursor: pointer; }
 @media (max-width: 700px) {

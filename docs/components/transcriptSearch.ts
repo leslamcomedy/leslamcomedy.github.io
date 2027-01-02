@@ -39,6 +39,7 @@ declare global {
   interface Window {
     __SHOWS?: SearchIndex
     __SI?: Record<string, SearchShard>
+    __PEOPLE?: Array<{ n: string; al: string[]; a: string[]; g?: number }>
   }
 }
 
@@ -174,4 +175,56 @@ export async function searchTranscriptScenes(query: string, limit = 8): Promise<
 
 export function transcriptSceneHref(query: string, hit: TranscriptHit) {
   return `${withBase('/transcripts/all-seasons-search.html')}#q=${encodeURIComponent(query)}&a=${encodeURIComponent(hit.id)}&b=${hit.line}`
+}
+
+export interface ActorMatch {
+  name: string
+  count: number
+  summary: string
+  href: string
+}
+
+function seasonSummary(ids: string[]) {
+  const showNames = new Map((window.__SHOWS?.shows ?? []).map(show => [show.id, show.name]))
+  const bySeasons = new Map<string, Set<number>>()
+  for (const id of ids) {
+    const [showId, season] = id.split('-')
+    const number = Number(season?.slice(1))
+    if (!showNames.has(showId) || !number) continue
+    if (!bySeasons.has(showId)) bySeasons.set(showId, new Set())
+    bySeasons.get(showId)!.add(number)
+  }
+  const parts = [...bySeasons].map(([showId, set]) => {
+    const list = [...set].sort((a, b) => a - b)
+    const ranges: string[] = []
+    for (let i = 0; i < list.length;) {
+      let j = i
+      while (list[j + 1] === list[j] + 1) j += 1
+      ranges.push(j > i ? `${list[i]}–${list[j]}` : `${list[i]}`)
+      i = j + 1
+    }
+    return `${showNames.get(showId)} 第${ranges.join('、')}季`
+  })
+  return parts.length > 3 ? `${parts.slice(0, 3).join(' · ')} 等` : parts.join(' · ')
+}
+
+// 搜索词等于或包含演员名（含别名）时返回该演员；纯英文名只认完全相同，避免台词里的英文词误触发。
+export async function searchActors(query: string, limit = 3): Promise<ActorMatch[]> {
+  const term = normalize(query)
+  if (term.length < 2) return []
+  await loadIndex()
+  await loadAsset('people.js', () => !!window.__PEOPLE)
+  const matches = (window.__PEOPLE ?? []).flatMap(person => {
+    const names = [person.n, ...person.al].map(normalize).filter(Boolean)
+    const exact = names.includes(term)
+    const contained = !person.g && names.some(name => name.length >= 2 && /[^\x00-\x7f]/.test(name) && term.includes(name))
+    return exact || contained ? [{ person, exact }] : []
+  })
+  matches.sort((a, b) => Number(b.exact) - Number(a.exact) || b.person.a.length - a.person.a.length)
+  return matches.slice(0, limit).map(({ person }) => ({
+    name: person.n,
+    count: person.a.length,
+    summary: seasonSummary(person.a),
+    href: `${withBase('/transcripts/all-seasons-search.html')}#p=${encodeURIComponent(person.n)}`,
+  }))
 }

@@ -3,7 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
 import { data } from '../data/catalog.data'
 import { groups, type Kind } from '../data/catalogGroups'
-import { searchTranscriptScenes, transcriptSceneHref, type TranscriptHit } from './transcriptSearch'
+import { searchActors, searchTranscriptScenes, transcriptSceneHref, type ActorMatch, type TranscriptHit } from './transcriptSearch'
 import HomeTranscriptDiscovery from './HomeTranscriptDiscovery.vue'
 
 const props = defineProps<{ recommendedBooks: { href: string; cover?: string }[] }>()
@@ -27,6 +27,7 @@ const limit = ref(pageSize)
 const resultHeading = ref<HTMLElement>()
 const searchInput = ref<HTMLInputElement>()
 const transcriptHits = ref<TranscriptHit[]>([])
+const actorMatches = ref<ActorMatch[]>([])
 const transcriptBusy = ref(false)
 let transcriptTimer = 0
 let transcriptQueryVersion = 0
@@ -41,14 +42,15 @@ watch(query, value => {
   const version = ++transcriptQueryVersion
   window.clearTimeout(transcriptTimer)
   transcriptHits.value = []
+  actorMatches.value = []
   transcriptBusy.value = value.trim().length >= 2
   if (!value.trim()) return
   transcriptTimer = window.setTimeout(async () => {
     try {
-      const hits = await searchTranscriptScenes(value)
-      if (version === transcriptQueryVersion) transcriptHits.value = hits
+      const [hits, actors] = await Promise.all([searchTranscriptScenes(value), searchActors(value).catch(() => [])])
+      if (version === transcriptQueryVersion) { transcriptHits.value = hits; actorMatches.value = actors }
     } catch (error) {
-      if (version === transcriptQueryVersion) transcriptHits.value = []
+      if (version === transcriptQueryVersion) { transcriptHits.value = []; actorMatches.value = [] }
       console.error(error)
     } finally {
       if (version === transcriptQueryVersion) transcriptBusy.value = false
@@ -204,13 +206,21 @@ function destination(href: string) {
         <button v-for="name in subgroups" :key="name" type="button" :aria-pressed="group === name" @click="group = name">{{ name }}</button>
       </div>
       <div class="result-line">
-        <p role="status" aria-live="polite">{{ terms.length ? `${results.length} 条站内资料 · ${transcriptHits.length}${transcriptBusy ? '+' : ''} 场综艺文字稿` : group ? `匹配 ${results.length} 条` : `已收录 ${results.length} 条` }}</p>
+        <p role="status" aria-live="polite">{{ terms.length ? `${actorMatches.length ? `演员 ${actorMatches.length} 位 · ` : `${results.length} 条站内资料 · `}${transcriptHits.length}${transcriptBusy ? '+' : ''} 场综艺文字稿` : group ? `匹配 ${results.length} 条` : `已收录 ${results.length} 条` }}</p>
         <button v-if="query || group" type="button" @click="reset">清除搜索</button>
       </div>
       <section v-if="terms.length" class="transcript-hits" aria-label="综艺文字稿正文命中" aria-live="polite" :aria-busy="transcriptBusy">
+        <div v-for="actor in actorMatches" :key="actor.name" class="actor-card">
+          <span class="actor-card-avatar" aria-hidden="true">{{ Array.from(actor.name)[0] }}</span>
+          <span class="actor-card-body">
+            <span class="actor-card-name">{{ actor.name }}<span class="actor-card-tag">演员</span></span>
+            <span class="actor-card-meta">共 {{ actor.count }} 场文字稿<template v-if="actor.summary"> · {{ actor.summary }}</template></span>
+          </span>
+          <a class="actor-card-link" :href="actor.href">查看 Ta 的全部文稿 →</a>
+        </div>
         <h3>综艺文字稿正文 <span v-if="transcriptHits.length">· 命中 {{ transcriptHits.length }} 场</span></h3>
         <p v-if="transcriptBusy" class="transcript-search-status">正在检索逐字稿正文…</p>
-        <p v-else-if="!transcriptHits.length" class="transcript-search-status">正文中没有匹配台词或演员。</p>
+        <p v-else-if="!transcriptHits.length && !actorMatches.length" class="transcript-search-status">正文中没有匹配台词或演员。</p>
         <a v-for="hit in transcriptHits" :key="hit.id" class="transcript-hit" :href="transcriptSceneHref(query, hit)">
           <span class="transcript-hit-title">{{ hit.show }} · 第{{ hit.season }}季 第{{ hit.episode }}期 · 第{{ hit.actNo }}场 · {{ hit.performer }} · {{ hit.matchKind }}匹配</span>
           <span class="transcript-hit-topic">{{ hit.topic }}</span>

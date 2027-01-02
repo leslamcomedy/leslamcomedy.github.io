@@ -21,6 +21,7 @@ const assets = [
   '/search/data/js/people.js',
   '/search/data/js/tags.js',
   '/search/data/js/timepoints.js',
+  '/search/data/js/episode-videos.js',
   '/search/search-engine.js',
 ]
 
@@ -143,6 +144,8 @@ onBeforeUnmount(() => dispose?.())
 .search-output :deep(.timebox) { margin: 8px 0; padding: 7px 10px; border: 1px solid var(--search-border); border-left: 3px solid #d6b400; border-radius: 7px; background: var(--vp-c-bg-soft); font-size: .83rem; }
 .search-output :deep(.timebox b), .search-output :deep(.timebox a), .search-output :deep(.timebox .mu) { display: block; }
 .search-output :deep(.timebox a) { width: fit-content; max-width: 100%; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 2px; }
+.search-output :deep(.episode-videos) { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 4px 0 7px; font-size: .82rem; }
+.search-output :deep(.season-video) { margin-left: .5rem; font-size: .8rem; font-weight: 500; }
 .search-output :deep(.tgbox) { margin: 8px 0; padding: 0 10px; border: 1px solid var(--search-border); border-radius: 7px; background: var(--vp-c-bg-soft); font-size: .8rem; }
 .search-output :deep(.tgbox summary) { width: fit-content; padding: 4px 0; color: var(--vp-c-text-2); cursor: pointer; font-weight: 600; }
 .search-output :deep(.tgbox ol) { margin: 3px 0 6px; padding-left: 20px; }

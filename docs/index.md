@@ -50,7 +50,7 @@ const { frontmatter } = useData()
 
 - **2026 年 11 月 22 日 19:23** · 新增[喜剧点评与创作解析](/comedy-channels)和[免费喜剧资料](/comedy-resources)，更新[书籍与手册](/books)
 - **2026 年 11 月 20 日 21:45** · 添加播客[《一言不合》：你就这么用开放麦啊？](https://www.xiaoyuzhoufm.com/episode/5eff02a46d76607427667101)
-- **2026 年 11 月 16 日 23:18** · 补充[邱瑞](/transcripts/qiurui)、[刁鑫](/transcripts/diaoxin)文字稿和[单立人视频合集](/danliren)
+- **2026 年 11 月 16 日 23:18** · 补充[刁鑫](/transcripts/diaoxin)文字稿和[单立人视频合集](/danliren)
 - **2026 年 11 月 16 日 22:56** · 添加播客[《一言不合》：单口喜剧废料处理厂](https://www.xiaoyuzhoufm.com/episode/5e280fab418a84a0461fac4e)
 
 </UpdateHistory>

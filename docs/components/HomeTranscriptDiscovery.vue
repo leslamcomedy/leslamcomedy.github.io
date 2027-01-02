@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { withBase } from 'vitepress'
+import { picksForDate } from '../data/homePicks'
 
 defineProps<{ expanded: boolean }>()
 
@@ -9,26 +11,19 @@ const shows = [
   { id: 'xidan', name: '喜剧之王单口季', seasons: [1, 2, 3] },
 ]
 
-const picks = [
-  {
-    performer: '何广智',
-    title: '何广智-脱口秀大会第3季第6场-长得丑、住得远和地铁座位继承法',
-    id: 'dahui-s3-e06-p01',
-    quote: '那种感觉就跟刮奖是一样的，就虽然说你刮奖，虽然说你戴上口罩之后就只露了一双眼睛，但你刮奖，刮出个“谢”来，还接着刮吗，就给它垃圾分类了，就不刮了。',
-  },
-  {
-    performer: '呼兰',
-    title: '呼兰-脱口秀大会第4季第1场-行业内卷和会说话的鹦鹉',
-    id: 'dahui-s4-e01-p02',
-    quote: '我第一次看见徐志胜\n我的感受就是\n当时我害怕极了\n我说这是三体人\n打过来了吗',
-  },
-  {
-    performer: '翟佳宁',
-    title: '翟佳宁-喜剧之王单口季第3季第10场-人工智能焦虑',
-    id: 'xidan-s3-e10-p09',
-    quote: '为什么特朗普\n疯狂欣赏翟佳宁\n我问了所有的人工智能',
-  },
-]
+// 构建时不知道访问日期，挂载后才换成当天的名单；挂载前先占位隐藏。
+const picks = shallowRef(picksForDate(0))
+const ready = ref(false)
+function refresh() {
+  picks.value = picksForDate(Date.now())
+  ready.value = true
+}
+onMounted(() => {
+  refresh()
+  // 页面挂着过夜后切回来时换到新的一天。
+  document.addEventListener('visibilitychange', refresh)
+})
+onUnmounted(() => document.removeEventListener('visibilitychange', refresh))
 
 function showHref(id: string) {
   return withBase(`/transcripts/all-seasons-search.html#s=${id}`)
@@ -53,9 +48,9 @@ function actHref(id: string) {
       </div>
     </div>
 
-    <div class="pick-list">
+    <div class="pick-list" :class="{ pending: !ready }">
       <h3>{{ expanded ? '代表段子' : '文字稿推荐' }}</h3>
-      <a v-for="pick in (expanded ? picks : picks.filter(item => item.performer !== '何广智') )" :key="pick.id" class="pick-card" :href="actHref(pick.id)">
+      <a v-for="pick in (expanded ? picks : picks.slice(0, 2))" :key="pick.id" class="pick-card" :href="actHref(pick.id)">
         <span class="pick-title">{{ pick.title }}</span>
         <span v-if="expanded" class="pick-quote">“{{ pick.quote }}”</span>
       </a>
@@ -72,6 +67,7 @@ function actHref(id: string) {
 .season-links { display: flex; flex-wrap: wrap; gap: 5px 12px; }
 .season-links a { font-size: .85rem; }
 .pick-list { display: grid; gap: 6px; }
+.pick-list.pending { visibility: hidden; }
 .pick-list h3 { margin-bottom: 0; }
 .pick-card { display: grid; gap: 3px; padding: 8px 10px; border: 1px solid var(--vp-c-divider); border-radius: 8px; background: var(--vp-c-bg-soft); color: var(--vp-c-text-1); text-decoration: none; }
 .pick-card:hover, .pick-card:focus-visible { border-color: var(--vp-c-brand-1); }

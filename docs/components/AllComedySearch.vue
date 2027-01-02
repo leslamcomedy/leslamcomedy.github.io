@@ -64,35 +64,12 @@ onBeforeUnmount(() => dispose?.())
 
 <template>
   <div ref="root" class="all-comedy-search">
-    <details id="searchpanel" class="search-panel">
-      <summary class="search-panel-summary">搜索脱口秀综艺逐字稿</summary>
-      <form class="search-row" role="search" aria-label="搜索脱口秀综艺逐字稿" @submit.prevent>
-        <label class="visually-hidden" for="q">搜索原文、演员、主题或节目季</label>
-        <input id="q" type="search" placeholder="搜一句原话、演员、主题或节目季" autocomplete="off" enterkeyhint="search" />
-        <button id="clr" class="clear-button" type="button" aria-label="清空搜索与筛选" title="清空">×</button>
-        <button id="go" class="submit-button" type="submit">搜索</button>
-      </form>
-      <details id="filters" class="advanced-filters">
-        <summary>筛选</summary>
-        <div class="filter-grid">
-          <label for="p">演员 <input id="p" type="text" list="pl" placeholder="输入姓名" autocomplete="off" /></label>
-          <datalist id="pl"></datalist>
-          <label for="c">主题
-            <select id="c"><option value="">全部主题</option></select>
-          </label>
-          <label for="fs">节目
-            <select id="fs"><option value="">全部节目</option></select>
-          </label>
-          <label for="fz">季
-            <select id="fz"><option value="">全部季</option></select>
-          </label>
-        </div>
-      </details>
-      <details class="search-help">
-        <summary>搜索帮助</summary>
-        <p>多个词以空格分隔表示同时匹配；可组合原文、演员、主题、节目和季筛选。主题相关结果会标明人工标签命中。</p>
-      </details>
-    </details>
+    <form id="form" class="search-box" role="search" aria-label="搜索脱口秀综艺逐字稿">
+      <span class="vpi-search" aria-hidden="true"></span>
+      <input id="q" type="search" aria-label="搜索原话、演员、节目或主题" placeholder="搜原话、演员、节目或主题" autocomplete="off" enterkeyhint="search" />
+      <button type="submit">搜索</button>
+    </form>
+    <div id="active" class="active-filters" aria-label="当前筛选" hidden></div>
     <p id="stat" class="search-status" role="status" aria-live="polite"></p>
     <div id="out" class="search-output"></div>
     <span id="timing" class="visually-hidden" aria-hidden="true"></span>
@@ -110,29 +87,24 @@ onBeforeUnmount(() => dispose?.())
   line-height: 1.65;
 }
 .all-comedy-search .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.search-panel { margin: 0; }
-.search-panel-summary { display: none; }
-.search-row { display: flex; align-items: center; gap: 7px; width: min(100%, 740px); margin: 0; }
-.search-row input { flex: 1; min-width: 0; height: 42px; padding: 7px 10px; border: 1px solid var(--search-border); border-radius: 8px; background: var(--vp-c-bg); color: var(--vp-c-text-1); font: inherit; font-size: 16px; }
-.search-row input:focus-visible, .all-comedy-search button:focus-visible, .all-comedy-search summary:focus-visible, .all-comedy-search select:focus-visible, .all-comedy-search #p:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
-.search-row button { min-height: 38px; border-radius: 7px; font: inherit; cursor: pointer; }
-.clear-button { width: 34px; padding: 0; border: 0; background: transparent; color: var(--vp-c-text-2); font-size: 1.3rem !important; }
-.submit-button { padding: 5px 15px; border: 1px solid #ffd500; background: #ffd500; color: #141414; font-weight: 700 !important; }
-.advanced-filters, .search-help { display: inline-block; vertical-align: top; }
-.advanced-filters { margin-top: 7px; }
-.advanced-filters > summary, .search-help > summary { width: fit-content; min-height: 34px; padding: 3px 11px; border: 1px solid var(--search-border); border-radius: 7px; background: var(--vp-c-bg-soft); color: var(--vp-c-text-1); cursor: pointer; font-size: .83rem; font-weight: 600; }
-.filter-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; width: min(100%, 740px); padding: 10px 0 2px; }
-.filter-grid label { display: grid; gap: 3px; color: var(--vp-c-text-2); font-size: .78rem; }
-.filter-grid input, .filter-grid select { width: 100%; min-width: 0; min-height: 37px; padding: 5px 8px; border: 1px solid var(--search-border); border-radius: 6px; background: var(--vp-c-bg); color: var(--vp-c-text-1); font: inherit; font-size: .86rem; }
-.search-help { margin: 7px 0 0 5px; }
-.search-help > summary { border: 0; background: transparent; color: var(--vp-c-text-2); padding-inline: 5px; font-weight: 500; }
-.search-help p { max-width: 700px; margin: 5px 0 0; color: var(--vp-c-text-2); font-size: .8rem; }
+.search-box { display: flex; align-items: center; gap: 10px; width: min(100%, 760px); padding: 6px 6px 6px 14px; border: 1px solid #d5d5d5; border-radius: 12px; background: var(--vp-c-bg); box-shadow: 0 4px 20px #0000000a; }
+.search-box:focus-within { border-color: #b59600; box-shadow: 0 0 0 4px #ffd5002a; }
+.search-box .vpi-search { flex: none; width: 19px; height: 19px; color: #777; }
+.search-box input { flex: 1; min-width: 0; width: 100%; color: var(--vp-c-text-1); background: transparent; font-size: 16px; outline: none; }
+.search-box input::placeholder { color: #909090; opacity: 1; }
+.search-box button { flex: none; min-height: 40px; padding: 0 19px; border-radius: 8px; background: #ffd500; color: #111; font-size: .9375rem; font-weight: 700; }
+.search-box button:hover { background: #ebc500; }
+.active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; color: var(--vp-c-text-2); font-size: .82rem; }
+.active-filters[hidden] { display: none; }
+.active-filters :deep(button) { min-height: 32px; padding: 2px 11px; border: 1px solid #d6b400; border-radius: 999px; background: var(--vp-c-bg-soft); color: var(--vp-c-text-1); font-weight: 600; cursor: pointer; }
+.active-filters :deep(.clear-all) { border-color: transparent; background: transparent; color: var(--vp-c-brand-1); text-decoration: underline; text-underline-offset: 3px; }
+.all-comedy-search :is(button, summary, a):focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
 .search-status { min-height: 1.4em; margin: 5px 0 2px; color: var(--vp-c-text-2); font-size: .78rem; line-height: 1.4; }
 .all-comedy-search[data-reading="true"] .search-status { display: none; }
-.all-comedy-search[data-reading="true"] .search-panel-summary { display: block; width: fit-content; min-height: 32px; padding: 3px 0; color: var(--vp-c-text-2); cursor: pointer; font-size: .82rem; }
-.all-comedy-search[data-reading="true"] .search-panel:not([open]) .search-panel-summary { margin-bottom: 4px; }
 .search-output :deep(.res) { margin: 8px 0; padding: 9px 12px; border: 1px solid var(--search-border); border-radius: 8px; background: var(--vp-c-bg-soft); }
-.search-output :deep(.res .sn) { margin-top: 4px; overflow-wrap: anywhere; }
+.search-output :deep(.res .sn) { margin-top: 4px; overflow-wrap: anywhere; cursor: pointer; }
+.search-output :deep(.suggest) { display: flex; flex-wrap: wrap; gap: 2px 4px; margin: 4px 0; }
+.search-output :deep(.suggest .chip) { padding: 3px 11px; font-size: .82rem; }
 .search-output :deep(.sum) { margin-top: 4px; font-size: .82rem; }
 .search-output :deep(.bd) { display: inline-block; margin-right: 5px; padding: 0 7px; border-radius: 9px; font-size: .7rem; vertical-align: 1px; }
 .search-output :deep(.k1) { background: #e3f3e8; color: #1b6b35; }
@@ -160,9 +132,8 @@ onBeforeUnmount(() => dispose?.())
 .all-comedy-search :deep(summary) { cursor: pointer; }
 @media (max-width: 700px) {
   .all-comedy-search { padding: 5px 16px 28px; }
-  .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .search-row { gap: 4px; }
-  .search-row input { height: 40px; }
+  .search-box { gap: 6px; padding-left: 9px; }
+  .search-box button { padding-inline: 13px; }
   .search-output :deep(.res) { padding: 8px 9px; }
   .search-output :deep(#rd .bit) { font-size: 1rem; line-height: 1.7; }
 }

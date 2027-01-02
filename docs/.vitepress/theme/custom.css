@@ -242,17 +242,19 @@ a:is(:hover, :focus-visible) .resource-link-title,
   .directory-updates { width: calc(100% - 32px); }
 }
 
-/* 文稿阅读页（含节目 / 季 / 期目录）：首屏尽量留给正文。搜索页的列表视图不受影响。 */
+/* 文稿阅读页：首屏尽量留给正文。搜索页的列表视图不受影响。 */
 .Layout.all-comedy-search-page:has(.all-comedy-search[data-reading="true"]) { --vp-nav-height: 48px; }
 .all-comedy-search-page:has(.all-comedy-search[data-reading="true"]) .VPDoc { padding-top: 0; padding-inline: 0; }
 .all-comedy-search-page .all-comedy-search[data-reading="true"] { padding-top: 4px; }
-/* 收起的搜索入口与“返回 / 上一场 / 下一场”并排 */
-.all-comedy-search-page .all-comedy-search[data-reading="true"] .search-panel:not([open]) { float: right; margin: 0; }
-.all-comedy-search-page .all-comedy-search[data-reading="true"] .search-panel:not([open]) > summary { min-height: 0; margin: 0; font-size: 0; }
-.all-comedy-search-page .all-comedy-search[data-reading="true"] .search-panel:not([open]) > summary::after { content: "搜索"; font-size: .85rem; }
-.all-comedy-search-page .all-comedy-search[data-reading="true"] .search-output .nav { margin: 0 0 4px; }
+/* 搜索框缩小后与“返回 / 上一场 / 下一场”并排，回车即搜索 */
+.all-comedy-search-page .all-comedy-search[data-reading="true"] .search-box { float: right; width: min(36%, 260px); gap: 4px; padding: 2px 6px; border-radius: 8px; box-shadow: none; }
+.all-comedy-search-page .all-comedy-search[data-reading="true"] .search-box input { height: 28px; }
+.all-comedy-search-page .all-comedy-search[data-reading="true"] .search-box .vpi-search { width: 14px; height: 14px; }
+.all-comedy-search-page .all-comedy-search[data-reading="true"] .search-box button { display: none; }
+.all-comedy-search-page .all-comedy-search[data-reading="true"] .search-output .nav { align-items: center; min-height: 34px; margin: 0 0 6px; }
 .all-comedy-search-page .search-output h2.rt { margin: 0; padding: 0; border: 0; font-size: clamp(1.15rem, 3vw, 1.5rem); line-height: 1.4; }
 .all-comedy-search-page .search-output .rmeta { margin-bottom: 8px; color: var(--vp-c-text-2); font-size: .8rem; }
 .all-comedy-search-page .search-output #rd { margin-bottom: 20px; }
 .all-comedy-search-page .search-output ul.dir { margin: 8px 0; padding-left: 20px; }
 .all-comedy-search-page .search-output ul.dir li { margin: 6px 0; }
+.all-comedy-search-page .search-output .acts.full a { display: block; margin: 8px 0; }

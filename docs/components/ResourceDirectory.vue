@@ -4,6 +4,7 @@ import { withBase } from 'vitepress'
 import { data } from '../data/catalog.data'
 import { groups, type Kind } from '../data/catalogGroups'
 import { searchTranscriptScenes, transcriptSceneHref, type TranscriptHit } from './transcriptSearch'
+import HomeTranscriptDiscovery from './HomeTranscriptDiscovery.vue'
 
 const props = defineProps<{ recommendedBooks: { href: string; cover?: string }[] }>()
 const readingList = computed(() => props.recommendedBooks.map(({ href, cover }) => {
@@ -197,6 +198,7 @@ function destination(href: string) {
         </div>
         <a class="contribute-link" :href="withBase('/contribute.html')">推荐资料 ↗</a>
       </div>
+      <HomeTranscriptDiscovery v-if="!terms.length && (kind === '文字稿' || !kind)" :expanded="kind === '文字稿'" />
       <div v-if="subgroups.length" class="subfilters" role="group" :aria-label="kind + '分类'">
         <button type="button" :aria-pressed="!group" @click="group = ''">全部{{ kind }}</button>
         <button v-for="name in subgroups" :key="name" type="button" :aria-pressed="group === name" @click="group = name">{{ name }}</button>

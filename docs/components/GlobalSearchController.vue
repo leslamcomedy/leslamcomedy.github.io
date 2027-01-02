@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted } from 'vue'
-import { searchTranscriptScenes, transcriptSceneHref, type TranscriptHit } from './transcriptSearch'
+import { searchActors, searchTranscriptScenes, transcriptSceneHref, type ActorMatch, type TranscriptHit } from './transcriptSearch'
 
 let observer: MutationObserver | undefined
 let searchTimer = 0
@@ -23,10 +23,26 @@ function highlight(text: string, query: string) {
   return html + escapeHtml(text.slice(offset))
 }
 
-function renderMatches(container: HTMLElement, query: string, hits: TranscriptHit[]) {
+function actorCard(actor: ActorMatch) {
+  const card = document.createElement('div')
+  card.className = 'actor-card'
+  card.innerHTML = `<span class="actor-card-avatar" aria-hidden="true">${escapeHtml(Array.from(actor.name)[0] ?? '')}</span><span class="actor-card-body"><span class="actor-card-name">${escapeHtml(actor.name)}<span class="actor-card-tag">演员</span></span><span class="actor-card-meta">共 ${actor.count} 场文字稿${actor.summary ? ` · ${escapeHtml(actor.summary)}` : ''}</span></span>`
+  const link = document.createElement('a')
+  link.className = 'actor-card-link'
+  link.href = actor.href
+  link.textContent = '查看 Ta 的全部文稿 →'
+  link.addEventListener('click', () => document.querySelector<HTMLElement>('.VPLocalSearchBox .backdrop')?.click())
+  card.append(link)
+  return card
+}
+
+function renderMatches(container: HTMLElement, query: string, hits: TranscriptHit[], actors: ActorMatch[] = []) {
   const heading = document.createElement('div')
   heading.className = 'site-transcript-results-head'
-  heading.innerHTML = `<span>综艺逐字稿正文${hits.length ? ` · 命中 ${hits.length}${hits.length === 8 ? '+' : ''} 场` : ''}</span>`
+  const count = `${hits.length}${hits.length === 8 ? '+' : ''}`
+  heading.innerHTML = actors.length
+    ? `<span>演员 ${actors.length} 位 · ${count} 场综艺文字稿</span>`
+    : `<span>综艺逐字稿正文${hits.length ? ` · 命中 ${count} 场` : ''}</span>`
   if (hits.length) {
     const more = document.createElement('a')
     more.className = 'site-transcript-more'
@@ -53,7 +69,7 @@ function renderMatches(container: HTMLElement, query: string, hits: TranscriptHi
     link.addEventListener('click', () => document.querySelector<HTMLElement>('.VPLocalSearchBox .backdrop')?.click())
     list.append(link)
   }
-  container.replaceChildren(heading, list)
+  container.replaceChildren(heading, ...actors.map(actorCard), list)
 }
 
 async function updateTranscriptResults(container: HTMLElement, query: string, version: number) {
@@ -68,9 +84,9 @@ async function updateTranscriptResults(container: HTMLElement, query: string, ve
   container.setAttribute('aria-busy', 'true')
   container.innerHTML = '<p class="site-transcript-loading" role="status">正在检索逐字稿正文…</p>'
   try {
-    const hits = await searchTranscriptScenes(query)
+    const [hits, actors] = await Promise.all([searchTranscriptScenes(query), searchActors(query).catch(() => [])])
     if (version !== queryVersion || !container.isConnected) return
-    renderMatches(container, query, hits)
+    renderMatches(container, query, hits, actors)
   } catch (error) {
     if (version !== queryVersion || !container.isConnected) return
     container.innerHTML = '<p class="site-transcript-error" role="status">正文检索暂时不可用，请稍后重试。</p>'

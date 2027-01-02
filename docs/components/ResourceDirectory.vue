@@ -174,7 +174,7 @@ function destination(href: string) {
     <header class="directory-top">
       <p class="directory-eyebrow">慕尼黑乐咔喜剧 · 资料库</p>
       <h1>想找哪一段脱口秀？</h1>
-      <p class="directory-intro">从乐咔的选择中，发现值得看、读、听的喜剧内容。这里收录演出逐字稿、视频、播客、书籍与创作手册。</p>
+      <p class="directory-intro"><span>脱口秀大会、脱口秀和Ta的朋友们、喜剧之王单口季文字稿、视频全集！</span><span>乐咔整理的脱口秀相关播客、书籍、视频</span></p>
       <form role="search" aria-label="搜索已收录资料" class="directory-search" @submit.prevent="submitSearch">
         <span class="vpi-search" aria-hidden="true"></span>
         <input id="recommendation-search" ref="searchInput" v-model="query" type="search" aria-label="搜索已收录的资料"
@@ -258,6 +258,7 @@ function destination(href: string) {
 .directory-eyebrow { margin: 0 0 7px; color: var(--vp-c-brand-1); font-size: .75rem; font-weight: 750; letter-spacing: .08em; }
 .directory-top h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.5rem); line-height: 1.2; letter-spacing: -.04em; }
 .directory-intro { max-width: 660px; margin: 10px 0 0; color: var(--vp-c-text-2); }
+.directory-intro span { display: block; white-space: nowrap; }
 .directory-search { width: min(100%, 760px); margin-top: 21px; border: 1px solid #d5d5d5; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; background: var(--vp-c-bg); color: var(--ink); border-radius: 12px; box-shadow: 0 4px 20px #0000000a; }
 .directory-search:focus-within { border-color: #b59600; box-shadow: 0 0 0 4px #ffd5002a; }
 .directory-search .vpi-search { flex: none; width: 19px; height: 19px; color: #777; }
@@ -330,7 +331,7 @@ function destination(href: string) {
 .directory :is(a, button, h2):focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 3px; }
 @media (max-width: 760px) {
   .directory { padding: 21px 16px 20px; }
-  .directory-intro { font-size: .9rem; }
+  .directory-intro { font-size: clamp(.56rem, 2.8vw, .7rem); }
   .resources { grid-template-columns: 1fr; gap: 8px; }
   .book-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .formats { margin-top: 14px; margin-inline: -16px; padding-inline: 8px; }
